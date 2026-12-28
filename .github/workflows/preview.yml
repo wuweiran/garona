@@ -57,6 +57,6 @@ jobs:
         shell: pwsh
         run: |
           $zip = 'Garona-windows-x64-preview.zip'
-          $hash = (Get-FileHash $zip).Hash
-          $notes = "解压到可写目录，运行 garona.exe。需要 WebView2 Runtime。GUI 和 CLI 共用 data 目录。此预览版未签名。 SHA-256 $hash"
-          gh release create $env:GITHUB_REF_NAME $zip --verify-tag --prerelease --title "Garona $env:GITHUB_REF_NAME · Windows x64" --notes $notes
+          $notes = "docs/releases/$env:GITHUB_REF_NAME.md"
+          if (!(Test-Path -LiteralPath $notes -PathType Leaf)) { throw "Missing $notes" }
+          gh release create $env:GITHUB_REF_NAME $zip --verify-tag --prerelease --title "Garona $env:GITHUB_REF_NAME · Windows x64" --notes-file $notes

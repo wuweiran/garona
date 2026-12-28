@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import ArrowLeft from "lucide-svelte/icons/arrow-left";
+  import { onMount, tick } from "svelte";
   import { invoke } from "@tauri-apps/api/core";
   import { listen } from "@tauri-apps/api/event";
   import { getCurrentWindow } from "@tauri-apps/api/window";
@@ -49,6 +50,13 @@
   let pinned = $state(localStorage.getItem("pinned") === "true");
   let opacity = $state(Number(localStorage.getItem("opacity") || 100));
   let theme = $state(localStorage.getItem("theme") || "system");
+  let backButton = $state<HTMLButtonElement>();
+  let settingsButton = $state<HTMLButtonElement>();
+  async function setSettings(open: boolean) {
+    settings = open;
+    await tick();
+    (open ? backButton : settingsButton)?.focus();
+  }
   let settings = $state(false),
     query = $state(""),
     tag = $state(""),
@@ -266,12 +274,63 @@
   );
 </script>
 
-<svelte:window onfocus={refresh} />
+<svelte:window
+  onfocus={refresh}
+  onkeydown={(e) => {
+    if (settings && e.key === "Escape" && !e.defaultPrevented)
+      setSettings(false);
+  }}
+/>
 <div
-  class={["shell", { widget }]}
+  class={["shell", { widget, settings }]}
   data-theme={theme}
   style:--alpha={widget ? opacity + "%" : "100%"}
 >
+  {#if settings}
+    <main class="preferences">
+      <header data-tauri-drag-region={widget ? "" : undefined}>
+        <button
+          aria-label="返回"
+          bind:this={backButton}
+          onclick={() => setSettings(false)}><ArrowLeft /></button
+        >
+        <strong>设置</strong>
+        <i data-tauri-drag-region={widget ? "" : undefined}></i>
+        {#if widget}<button title="隐藏" onclick={() => win.hide()}
+            ><X /></button
+          >{/if}
+      </header>
+      <div class="options">
+        <label
+          >外观
+          <select
+            bind:value={theme}
+            onchange={(e) =>
+              localStorage.setItem("theme", e.currentTarget.value)}
+          >
+            <option value="system">跟随系统</option>
+            <option value="light">浅色</option>
+            <option value="dark">深色</option>
+          </select>
+        </label>
+        {#if widget}
+          <label for="opacity"
+            >背景浓度<output for="opacity">{opacity}%</output></label
+          >
+          <input
+            id="opacity"
+            type="range"
+            min="0"
+            max="100"
+            bind:value={opacity}
+            style:--fill={opacity + "%"}
+            oninput={(e) =>
+              localStorage.setItem("opacity", e.currentTarget.value)}
+          />
+        {/if}
+      </div>
+    </main>
+  {/if}
   {#if !widget}
     <aside>
       <div class="brand"><b><Check /></b>Garona</div>
@@ -306,8 +365,9 @@
           >
         </div>
       {/each}
-      <i></i><button onclick={() => (settings = !settings)}
-        ><Settings2 />设置</button
+      <i></i><button
+        bind:this={settingsButton}
+        onclick={() => setSettings(true)}><Settings2 />设置</button
       >
     </aside>
   {/if}
@@ -328,8 +388,10 @@
         <button class={{ active: pinned }} title="置顶" onclick={pin}
           ><Pin /></button
         >
-        <button title="设置" onclick={() => (settings = !settings)}
-          ><Settings2 /></button
+        <button
+          title="设置"
+          bind:this={settingsButton}
+          onclick={() => setSettings(true)}><Settings2 /></button
         >
         <button title="打开主窗口" onclick={() => openMain()}
           ><ExternalLink /></button
@@ -352,30 +414,6 @@
         >
       {/if}
     </header>
-    {#if settings}
-      <div class="settings">
-        <label
-          >外观<select
-            bind:value={theme}
-            onchange={(e) =>
-              localStorage.setItem("theme", e.currentTarget.value)}
-            ><option value="system">跟随系统</option><option value="light"
-              >浅色</option
-            ><option value="dark">深色</option></select
-          ></label
-        >
-        {#if widget}<label
-            >背景浓度<input
-              type="range"
-              min="45"
-              max="100"
-              bind:value={opacity}
-              oninput={(e) =>
-                localStorage.setItem("opacity", e.currentTarget.value)}
-            /></label
-          >{/if}
-      </div>
-    {/if}
     {#if !widget}
       <div class="tools">
         <Search /><input
@@ -472,8 +510,10 @@
         >子项 · {parent.title}<X /></button
       >{/if}
     <footer>
-      <button aria-label="添加待办" disabled={busy} onclick={add}
-        ><Plus /></button
+      <button
+        aria-label="添加待办"
+        disabled={busy || !title.trim()}
+        onclick={add}><Plus /></button
       >
       <input
         placeholder={parent ? "添加子待办" : "添加待办"}

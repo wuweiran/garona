@@ -103,3 +103,35 @@ test("预览仅保留本地格式", () => {
   expect(out).toContain("<strong>正文</strong>");
   expect(out).not.toMatch(/script|https:|<img/);
 });
+
+test.each(["main", "widget"])("%s 空标题禁用添加", async (label) => {
+  mock.label = label;
+  render(App);
+  await screen.findByText(todo.title);
+  const button = screen.getByRole("button", {
+    name: "添加待办",
+  }) as HTMLButtonElement;
+  const input = screen.getByPlaceholderText("添加待办");
+  expect(button.disabled).toBe(true);
+  for (const value of ["  ", "新任务", ""]) {
+    await fireEvent.input(input, { target: { value } });
+    expect(button.disabled).toBe(!value.trim());
+  }
+});
+test("小窗口设置可调到两端，返回保留输入", async () => {
+  mock.label = "widget";
+  render(App);
+  await screen.findByText(todo.title);
+  const input = screen.getByPlaceholderText("添加待办") as HTMLInputElement;
+  await fireEvent.input(input, { target: { value: "草稿" } });
+  await fireEvent.click(screen.getByTitle("设置"));
+  const slider = screen.getByRole("slider");
+  for (const value of ["0", "100", "44"]) {
+    await fireEvent.input(slider, { target: { value } });
+    expect(localStorage.getItem("opacity")).toBe(value);
+    expect(screen.getByText(value + "%")).toBeTruthy();
+  }
+  await fireEvent.click(screen.getByRole("button", { name: "返回" }));
+  expect(screen.queryByRole("slider")).toBeNull();
+  expect(input.value).toBe("草稿");
+});

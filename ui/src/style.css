@@ -48,7 +48,7 @@ select {
 option {
   background: var(--paper);
 }
-button:hover,
+button:enabled:hover,
 select:hover {
   background: var(--line);
 }
@@ -260,12 +260,106 @@ footer button {
 .warning {
   color: var(--red);
 }
-.settings {
-  padding: 8px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  background: var(--side);
+footer button:disabled {
+  color: var(--muted);
+  opacity: 0.42;
+}
+.settings > :is(aside, main:not(.preferences), .editor) {
+  display: none;
+}
+.preferences header {
+  gap: 6px;
+  border-bottom: 1px solid var(--line);
+}
+.options {
+  width: min(100%, 520px);
+  padding: 4px 6px;
+  overflow: auto;
+}
+.options label {
+  justify-content: space-between;
+  padding: 14px 0;
+}
+.options output {
+  color: var(--green);
+  font-variant-numeric: tabular-nums;
+}
+.options input[type="range"] {
+  display: block;
+  appearance: none;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  height: 24px;
+  cursor: pointer;
+  accent-color: var(--green);
+}
+.options input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(
+    to right,
+    var(--green) var(--fill),
+    var(--line) var(--fill)
+  );
+}
+.options input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  background: var(--green);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--paper);
+}
+select {
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  text-overflow: ellipsis;
+}
+@supports (appearance: base-select) {
+  select,
+  select::picker(select) {
+    appearance: base-select;
+  }
+  select {
+    align-items: center;
+    white-space: nowrap;
+    overflow: hidden;
+    gap: 8px;
+  }
+  select::picker-icon {
+    color: var(--muted);
+    font-size: 11px;
+  }
+  select::picker(select) {
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 4px;
+    margin-block: 4px;
+    min-width: max(anchor-size(width), 126px);
+    max-width: calc(100vw - 16px);
+    max-height: min(320px, 75dvh);
+    overflow: auto;
+    box-shadow: 0 5px 18px #0002;
+  }
+  option {
+    border-radius: 5px;
+    padding: 6px 10px;
+    font-weight: 400;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  option:hover,
+  option:focus-visible {
+    background: var(--side);
+  }
+  option:checked {
+    background: var(--tint);
+    color: var(--green);
+  }
 }
 .editor {
   width: 360px;
