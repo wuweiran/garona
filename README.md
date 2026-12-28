@@ -9,10 +9,10 @@ Windows 上的个人待办工具。用桌面小窗口随手记事，在主窗口
 把下面这句话发给能在你的 Windows 电脑上执行命令的 Agent。
 
 ```text
-请按 https://raw.githubusercontent.com/wuweiran/garona/main/docs/install.md 下载并安装最新版 Garona，把安装目录加入我的用户 PATH，按需安装 Skill，最后验证 CLI 可用。
+请帮我安装 https://github.com/wuweiran/garona 的最新正式版，将 CLI 所在目录加入用户 PATH，并按需安装随附的 Skill。
 ```
 
-已安装 Garona 时，直接让 Agent 运行 `garona-cli skill` 即可离线读取[使用指南](SKILL.md)。
+命令行工具 `garona-cli.exe` 与桌面应用 `garona.exe` 位于同一目录。运行 `garona-cli skill` 可离线读取[使用指南](SKILL.md)，便携包内的 Skill 位于 `skills/garona/`。
 
 ## 手动安装
 
