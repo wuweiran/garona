@@ -83,6 +83,9 @@ impl Database {
         tx.commit()?;
         Ok(Self(db))
     }
+    pub fn data_version(&self) -> Result<i64> {
+        Ok(self.0.query_row("PRAGMA data_version", [], |r| r.get(0))?)
+    }
     pub fn read(&mut self) -> Result<State> {
         let tx = self.0.transaction()?;
         let state = load(&tx)?;

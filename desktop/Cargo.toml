@@ -1,0 +1,18 @@
+[package]
+name = "garona"
+version = "0.1.0"
+edition = "2024"
+build = "build.rs"
+
+[dependencies]
+garona-core = { path = ".." }
+chrono = "0.4"
+serde_json = "1"
+serde = {version="1", features=["derive"]}
+uuid = "1"
+tauri = {version="2", features=["tray-icon", "custom-protocol"]}
+tauri-plugin-single-instance = "2"
+tauri-plugin-window-state = "2"
+
+[build-dependencies]
+tauri-build = "2"

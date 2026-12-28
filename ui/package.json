@@ -1,0 +1,8 @@
+{
+  "name": "garona-ui",
+  "private": true,
+  "type": "module",
+  "scripts": {"build":"svelte-check && vite build", "test":"vitest run", "format":"prettier --plugin prettier-plugin-svelte --write src"},
+  "dependencies": {"@tauri-apps/api":"^2","marked":"^17","dompurify":"^3","svelte":"^5","lucide-svelte":"^0.577.0"},
+  "devDependencies": {"vite":"^7","@sveltejs/vite-plugin-svelte":"^6","typescript":"^5","svelte-check":"^4","prettier":"^3","prettier-plugin-svelte":"^3","vitest":"^4","jsdom":"^27","@testing-library/svelte":"^5"}
+}

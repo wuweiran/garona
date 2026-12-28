@@ -2,11 +2,27 @@
 
 Windows 上的个人待办工具。用桌面小窗口随手记事，在主窗口整理待办，也可以让本机 Agent 通过 CLI 读写同一份数据。
 
-数据保存在本机，离线可用。目前可通过 CLI 管理待办，桌面窗口尚未实现。
+数据保存在本机，离线可用。主窗口、常驻小窗口和 CLI 共用 SQLite 数据库。
 
-## 本地运行
+## Windows 桌面端
 
-使用 Rust 1.90 和 C 编译器。Windows 可安装 MSVC 构建工具及 Windows SDK。SQLite 随程序编译。
+开发环境使用 Node.js 24、Rust 1.90、MSVC C++ 构建工具和 Windows SDK，运行时需要 WebView2。仓库根目录执行以下命令。
+
+```powershell
+npm ci --prefix ui
+npm test --prefix ui
+npm run build --prefix ui
+cargo build --workspace --locked
+.\target\debug\garona.exe
+```
+
+修改前端后重新构建 UI 和 Rust 程序。关闭主窗口后小窗口继续运行，右击托盘图标可恢复窗口或退出。
+
+小窗口默认显示「今天」。在底部输入标题，按回车保存。点击标题编辑详情。主窗口支持按分组、标签或关键字筛选，手动排序模式下可拖动同级条目。
+
+## 单独运行 CLI
+
+CLI 只需要 Rust 和 C 编译器，SQLite 随程序编译。
 
 ```powershell
 cargo test --locked

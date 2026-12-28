@@ -294,3 +294,15 @@ fn portable_directory_can_move() {
     assert_eq!(run(&moved, &["todo", "get", id(&item)]), item);
     assert!(!root.path().join("Garona").exists());
 }
+
+#[test]
+fn open_reader_detects_cli_commit() {
+    let app = App::new();
+    let mut reader = garona_core::Database::open(app.0.path()).unwrap();
+    let initial = reader.data_version().unwrap();
+    app.ok(&["todo", "list"]);
+    assert_eq!(initial, reader.data_version().unwrap());
+    app.ok(&["todo", "add", "来自 CLI"]);
+    assert_ne!(initial, reader.data_version().unwrap());
+    assert_eq!(reader.read().unwrap().todos()[0].title, "来自 CLI");
+}

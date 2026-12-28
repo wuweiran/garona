@@ -1,4 +1,6 @@
 [workspace]
+members = ["desktop"]
+default-members = ["."]
 resolver = "3"
 
 [package]
