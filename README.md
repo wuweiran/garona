@@ -4,6 +4,16 @@ Windows 上的个人待办工具。用桌面小窗口随手记事，在主窗口
 
 数据保存在本机，离线可用。主窗口、常驻小窗口和 CLI 共用 SQLite 数据库。
 
+## 给 Agent 使用
+
+把这句话发给能在本机执行命令的 Agent 即可。
+
+> 请阅读 https://raw.githubusercontent.com/wuweiran/garona/main/SKILL.md ，用 Garona 查询我今天的待办。
+
+便携版的 CLI 和桌面程序放在一起。如果命令不在 PATH 中，把 `garona-cli.exe` 的完整路径也告诉 Agent。
+
+在内网或离线环境中，让 Agent 执行 `garona-cli skill`，直接读取当前版本内置的 [SKILL.md](SKILL.md)。该命令只输出使用说明，不访问待办数据库。已发布的 Preview 1 尚无此命令，可直接使用上面的链接。
+
 ## Windows 桌面端
 
 开发环境使用 Node.js 24、Rust 1.90、MSVC C++ 构建工具和 Windows SDK，运行时需要 WebView2。仓库根目录执行以下命令。

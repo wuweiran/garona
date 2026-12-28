@@ -306,3 +306,20 @@ fn open_reader_detects_cli_commit() {
     assert_ne!(initial, reader.data_version().unwrap());
     assert_eq!(reader.read().unwrap().todos()[0].title, "来自 CLI");
 }
+
+#[test]
+fn skill_prints_embedded_markdown_without_storage() {
+    let root = tempfile::tempdir().unwrap();
+    let dir = root.path().join("unused");
+    let out = Command::new(env!("CARGO_BIN_EXE_garona-cli"))
+        .current_dir(root.path())
+        .arg("--data-dir")
+        .arg(&dir)
+        .arg("skill")
+        .output()
+        .unwrap();
+    assert!(out.status.success());
+    assert!(out.stderr.is_empty());
+    assert_eq!(out.stdout, include_bytes!("../SKILL.md"));
+    assert!(!dir.exists());
+}

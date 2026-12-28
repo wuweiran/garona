@@ -17,6 +17,8 @@ struct Cli {
 }
 #[derive(Subcommand)]
 enum Cmd {
+    /// 输出供 Agent 阅读的 Garona 使用指南（Markdown，无需打开数据库）
+    Skill,
     #[command(subcommand)]
     Todo(Task),
     #[command(subcommand)]
@@ -188,6 +190,7 @@ fn parse<T: DeserializeOwned>(s: Option<String>) -> Result<Option<T>> {
 fn run(db: &mut Database, cmd: Cmd) -> Result<Value> {
     use Task::*;
     match cmd {
+        Cmd::Skill => unreachable!("skill is handled before opening storage"),
         Cmd::Todo(Get { id }) => Ok(json!(db.read()?.get(id)?)),
         Cmd::Todo(List {
             view,
@@ -334,6 +337,10 @@ fn main() {
             e.exit()
         }
     });
+    if matches!(cli.cmd, Cmd::Skill) {
+        print!("{}", include_str!("../SKILL.md"));
+        return;
+    }
     let dir = cli
         .data_dir
         .map_or_else(data_dir, Ok)
