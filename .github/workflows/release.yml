@@ -1,0 +1,72 @@
+name: Windows release
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+', 'v[0-9]+.[0-9]+.[0-9]+-preview.[0-9]+']
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    env:
+      ZIP_NAME: Garona-windows-x64${{ contains(github.ref_name, '-preview.') && '-preview' || '' }}.zip
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check version and notes
+        shell: pwsh
+        run: |
+          $version = (Get-Content desktop/tauri.conf.json -Raw | ConvertFrom-Json).version
+          if (($env:GITHUB_REF_NAME -split '-')[0] -ne "v$version") { throw "Expected v$version" }
+          if (!(Test-Path -LiteralPath "docs/releases/$env:GITHUB_REF_NAME.md" -PathType Leaf)) { throw 'Missing release notes' }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+      - run: npm ci --prefix ui
+      - run: npm test --prefix ui
+      - run: npm run build --prefix ui
+      - run: rustup toolchain install 1.90.0 --profile minimal
+      - run: cargo +1.90.0 test --workspace --locked --release
+      - run: cargo +1.90.0 build --workspace --locked --release
+      - name: Package and smoke test
+        shell: pwsh
+        run: |
+          New-Item -Type Directory Garona
+          Copy-Item target/release/garona.exe,target/release/garona-cli.exe Garona/
+          if (Test-Path target/release/WebView2Loader.dll) {
+            Copy-Item target/release/WebView2Loader.dll Garona/
+          }
+          New-Item -Type File Garona/portable.flag
+          New-Item -Type Directory Garona/skills/garona -Force
+          Copy-Item SKILL.md Garona/skills/garona/
+          Compress-Archive Garona $env:ZIP_NAME
+          Expand-Archive $env:ZIP_NAME smoke
+          [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+          $skill = ./smoke/Garona/garona-cli.exe skill
+          if ($LASTEXITCODE -ne 0 -or ($skill -join "`n") -ne ((Get-Content smoke/Garona/skills/garona/SKILL.md) -join "`n")) { throw 'Skill mismatch' }
+          $item = ./smoke/Garona/garona-cli.exe todo add "桌面启动测试" --json | ConvertFrom-Json
+          if (!$item.id -or !(Test-Path smoke/Garona/data/garona.db)) { throw 'CLI failed' }
+          $app = Start-Process ./smoke/Garona/garona.exe -PassThru
+          try {
+            if (!$app.WaitForInputIdle(30000)) { throw 'GUI did not initialize' }
+            Start-Sleep 5
+            $app.Refresh()
+            if ($app.HasExited -or !$app.MainWindowHandle) { throw 'Main window missing' }
+            Write-Host $app.MainWindowTitle
+          } finally {
+            if (!$app.HasExited) { $app.Kill() }
+          }
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $notes = "docs/releases/$env:GITHUB_REF_NAME.md"
+          $mode = if ($env:GITHUB_REF_NAME -like '*-preview.*') { '--prerelease' } else { '--latest' }
+          gh release create $env:GITHUB_REF_NAME $env:ZIP_NAME --verify-tag $mode --title "Garona $env:GITHUB_REF_NAME · Windows x64" --notes-file $notes

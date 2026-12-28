@@ -4,6 +4,12 @@ Windows 上的个人待办工具。用桌面小窗口随手记事，在主窗口
 
 数据保存在本机，离线可用。主窗口、常驻小窗口和 CLI 共用 SQLite 数据库。
 
+## 下载
+
+[Windows x64 便携版](https://github.com/wuweiran/garona/releases/latest/download/Garona-windows-x64.zip) · [更新记录](https://github.com/wuweiran/garona/releases)
+
+解压到可写目录，运行 `garona.exe`。需要 Microsoft Edge WebView2 Runtime。升级前从托盘退出应用，备份并保留原来的 `data` 目录。
+
 ## 给 Agent 使用
 
 把这句话发给能在本机执行命令的 Agent 即可。
@@ -12,7 +18,7 @@ Windows 上的个人待办工具。用桌面小窗口随手记事，在主窗口
 
 便携版的 CLI 和桌面程序放在一起。如果命令不在 PATH 中，把 `garona-cli.exe` 的完整路径也告诉 Agent。
 
-在内网或离线环境中，让 Agent 执行 `garona-cli skill`，直接读取当前版本内置的 [SKILL.md](SKILL.md)。该命令只输出使用说明，不访问待办数据库。已发布的 Preview 1 尚无此命令，可直接使用上面的链接。
+在内网或离线环境中，让 Agent 执行 `garona-cli skill`，直接读取当前版本内置的 [SKILL.md](SKILL.md)。该命令只输出使用说明，不访问待办数据库。便携包中的 `skills/garona` 目录也可直接复制到 Agent 的技能目录。
 
 ## Windows 桌面端
 
