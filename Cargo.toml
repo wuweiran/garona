@@ -1,0 +1,23 @@
+[workspace]
+resolver = "3"
+
+[package]
+name = "garona-core"
+version = "0.1.0"
+edition = "2024"
+
+[[bin]]
+name = "garona-cli"
+path = "src/main.rs"
+
+[dependencies]
+chrono = { version = "0.4", features = ["serde"] }
+clap = { version = "4", features = ["derive"] }
+rusqlite = { version = "0.37", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+uuid = { version = "1", features = ["v7", "serde"] }
+thiserror = "2"
+
+[dev-dependencies]
+tempfile = "3"
